@@ -3,8 +3,10 @@ import {
   Mail,
   Phone,
   MapPin,
-  Globe,
 } from "lucide-react";
+import InstagramLink from "@/components/InstagramLink";
+import { siteContact } from "@/lib/contact";
+import { accessoriesUrl } from "@/lib/accessories";
 import { FooterBackgroundGradient, TextHoverEffect } from "@/components/ui/hover-footer";
 
 export function HoverFooter() {
@@ -14,8 +16,8 @@ export function HoverFooter() {
       title: "About Crystalign",
       links: [
         { label: "About Us", href: "/about-us/" },
-        { label: "Treatable Cases", href: "/treatable-cases/" },
-        { label: "Aligner Accessories", href: "/#products" },
+        { label: "Treatable Conditions", href: "/treatable-cases/" },
+        { label: "Aligner Accessories", href: accessoriesUrl },
         { label: "How It Works", href: "/#steps" },
       ],
     },
@@ -34,78 +36,41 @@ export function HoverFooter() {
     },
   ];
 
-  // Contact info data
+  const [mailbox, domain] = siteContact.email.split("@");
   const contactInfo = [
     {
       icon: <Mail size={18} className="text-[#3ca2fa]" />,
-      text: "hello@crystalign.example",
-      href: "mailto:hello@crystalign.example",
+      text: <><span className="whitespace-nowrap">{mailbox}</span><wbr /><span className="whitespace-nowrap">@{domain}</span></>,
+      href: siteContact.emailHref,
     },
     {
       icon: <Phone size={18} className="text-[#3ca2fa]" />,
-      text: "+1 (555) 010-0199",
-      href: "tel:+15550100199",
+      text: siteContact.phone,
+      href: siteContact.phoneHref,
     },
     {
       icon: <MapPin size={18} className="text-[#3ca2fa]" />,
-      text: "Demo Clinic, 100 Smile Avenue, Sample City, TN 600001.",
-    },
-  ];
-
-  // Social media icons
-  const socialLinks = [
-    {
-      icon: (
-        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95C18.05 21.45 22 17.19 22 12z" />
-        </svg>
-      ),
-      label: "Facebook",
-      href: "#",
-    },
-    {
-      icon: (
-        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-        </svg>
-      ),
-      label: "Twitter",
-      href: "#",
-    },
-    {
-      icon: (
-        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 0 1 1.93 5.312c-.407-.083-2.268-.444-4.435-.125-.09-.204-.182-.409-.281-.613-.377-.775-.805-1.547-1.28-2.298 2.37-1.045 3.73-2.072 4.066-2.276zm-5.61-2.42c.86 1.134 1.636 2.457 2.29 3.914-1.927.766-4.382 1.353-7.223 1.542.92-2.158 2.766-3.87 4.933-5.456zm-6.953 2.593c.184.225.38.45.589.675 2.776-.176 5.213-.746 7.075-1.492-.61-1.359-1.332-2.589-2.13-3.64-2.525.962-4.48 2.658-5.534 4.457zm-1.895 5.217c0-.284.02-.564.056-.84.22.062 2.68.741 4.793.18.204.444.398.892.58 1.341-3.654 1.136-5.187 3.513-5.32 3.73-.07-.768-.109-1.583-.109-2.411zm2.342 5.097c.23-.339 1.706-2.383 5.174-3.418.968 2.613 1.488 5.372 1.611 6.541-2.909 1.11-6.177-.07-6.785-3.123zm8.396 2.71c-.139-1.12-.646-3.77-1.573-6.289 1.986-.33 3.696.002 4.072.083-.497 2.762-2.302 5.068-4.707 6.206z" />
-        </svg>
-      ),
-      label: "Dribbble",
-      href: "#",
-    },
-    {
-      icon: <Globe size={20} />,
-      label: "Globe",
-      href: "#",
+      text: siteContact.address,
+      href: siteContact.mapsUrl,
+      target: "_blank",
     },
   ];
 
   return (
     <footer className="responsive-footer bg-[#092542] text-slate-300 relative h-fit rounded-3xl overflow-hidden m-4 md:m-8 shadow-2xl">
       <div className="max-w-7xl mx-auto p-8 sm:p-14 z-40 relative">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8 lg:gap-16 pb-12">
+        <div className="footer-columns grid grid-cols-1 gap-12 pb-12 md:grid-cols-2 md:gap-8">
           {/* Brand section */}
-          <div className="flex flex-col space-y-4">
-            <div className="footer-brand-row flex items-center space-x-3">
-              <a href="/" className="inline-block" aria-label="crystalign.aligners home">
-                <img
-                  src="/images/crystalign-logo.svg"
-                  alt="crystalign.aligners"
-                  className="h-10 w-auto bg-white/95 px-2 py-1 rounded shadow-sm"
-                />
-              </a>
-              <span className="text-white text-2xl font-bold tracking-tight">
-                crystalign<span className="text-[#3ca2fa]">.aligners</span>
-              </span>
-            </div>
+          <div className="flex min-w-0 flex-col space-y-4">
+            <a href="/" className="footer-logo-link" aria-label="Crystalign home">
+              <img
+                src="/images/crystalign-horizontal-logo.png"
+                alt="Crystalign Clear Aligners"
+                width={2172}
+                height={724}
+                loading="lazy"
+              />
+            </a>
             <p className="text-sm leading-relaxed text-slate-300">
               Craft the smile you deserve with crystalign.aligners — modern, nearly invisible clear aligners custom-crafted for comfort, aesthetics, and lasting confidence.
             </p>
@@ -140,22 +105,18 @@ export function HoverFooter() {
             <h4 className="text-white text-lg font-semibold mb-6">
               Contact Us
             </h4>
-            <ul className="space-y-4">
-              {contactInfo.map((item, i) => (
-                <li key={i} className="flex items-center space-x-3">
+            <ul className="footer-contact-list space-y-4">
+              {contactInfo.map((item) => (
+                <li key={item.href}>
                   {item.icon}
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      className="hover:text-[#3ca2fa] transition-colors"
-                    >
-                      {item.text}
-                    </a>
-                  ) : (
-                    <span className="hover:text-[#3ca2fa] transition-colors">
-                      {item.text}
-                    </span>
-                  )}
+                  <a
+                    href={item.href}
+                    target={item.target}
+                    rel={item.target ? "noopener noreferrer" : undefined}
+                    className="hover:text-[#3ca2fa] transition-colors"
+                  >
+                    {item.text}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -166,19 +127,7 @@ export function HoverFooter() {
 
         {/* Footer bottom */}
         <div className="flex flex-col md:flex-row justify-between items-center text-sm space-y-4 md:space-y-0 text-slate-400">
-          {/* Social icons */}
-          <div className="flex space-x-6 text-slate-400">
-            {socialLinks.map(({ icon, label, href }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={label}
-                className="hover:text-[#3ca2fa] transition-colors"
-              >
-                {icon}
-              </a>
-            ))}
-          </div>
+          <InstagramLink />
 
           {/* Copyright */}
           <p className="text-center md:text-left">

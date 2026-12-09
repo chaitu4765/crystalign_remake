@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import FlowBackground from "./components/FlowBackground";
+import InstagramLink from "./components/InstagramLink";
+import ScrollLogoStage from "./components/ScrollLogoStage";
+import CaseTimeline from "./components/CaseTimeline";
 import { TiltCard } from "./components/ui/TiltCard";
 import HoverFooter from "@/components/ui/demo";
+import { accessoriesUrl } from "./lib/accessories";
+import { siteContact } from "./lib/contact";
 import "./styles.css";
+
+const AccessoriesPage = lazy(() => import("./pages/AccessoriesPage"));
 
 type SiteCase = {
   name: string;
@@ -13,16 +20,11 @@ type SiteCase = {
 };
 
 const brand = "crystalign.aligners";
-const demoContact = {
-  phone: "+1 (555) 010-0199",
-  email: "hello@crystalign.example",
-  address: "Demo Clinic, 100 Smile Avenue, Sample City, TN 600001.",
-};
 const siteNav = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us/" },
-  { label: "Treatable Cases", href: "/treatable-cases/" },
-  { label: "Aligner Accessories", href: "/#products" },
+  { label: "Treatable Conditions", href: "/treatable-cases/" },
+  { label: "Aligner Accessories", href: accessoriesUrl },
   { label: "Contact Us", href: "/contact-us/" },
 ];
 
@@ -64,20 +66,27 @@ const cases: SiteCase[] = [
     description:
       "An open bite is when the upper and lower teeth do not touch when the mouth is closed, leaving a visible gap. This condition can be caused by habits like thumb-sucking, tongue-thrusting, or abnormal jaw growth. It often results in difficulty with biting food, speech issues, and visible changes in facial appearance. The teeth may protrude outward, affecting overall function and confidence. Clear aligners are a great solution to gently reposition the teeth, helping close the bite and restore proper alignment and aesthetics.",
   },
+  {
+    name: "Deep Bite",
+    tab: "DEEP BITE",
+    image: "deep-bite.png",
+    description:
+      "With a deep bite, the upper front teeth cover too much of the lower front teeth when you bite down. This extra overlap can wear down the teeth or make chewing uncomfortable. Your dentist can measure the overlap and discuss whether clear aligners are suitable for you.",
+  },
 ];
 
 const steps = [
-  {
-    title: "3D Scan",
-    image: "orthopantomogram.png",
-    description:
-      "We begin with an advanced 3D dental scan to analyse your teeth alignment, securely record your data, and preview your future smile transformation.",
-  },
   {
     title: "X-rays",
     image: "dental-x-ray.png",
     description:
       "Detailed X-rays help us evaluate tooth roots and jaw positioning, ensuring a safe, accurate, and personalised treatment plan.",
+  },
+  {
+    title: "3D Scan",
+    image: "orthopantomogram.png",
+    description:
+      "Next, we use an advanced 3D dental scan to analyse your tooth alignment, securely record your data, and preview your future smile.",
   },
   {
     title: "CAD Image",
@@ -110,6 +119,7 @@ function image(name: string) {
 }
 
 function Header() {
+  const currentPath = window.location.pathname.replace(/\/+$/, "") + "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -141,13 +151,13 @@ function Header() {
     <>
       <div className="topline">
         <div className="wrap topinner">
-          <span>{demoContact.phone}</span>
+          <a href={siteContact.phoneHref}>{siteContact.phone}</a>
         </div>
       </div>
       <header className="site-header" ref={headerRef}>
         <div className="wrap nav-row">
           <a className="logo-link" href="/" aria-label={brand + " home"}>
-            <img src={image("crystalign-logo.svg")} alt="CRYSTALIGN CLEAR ALIGNERS" />
+            <img src={image("crystalign-horizontal-logo.png")} alt="CRYSTALIGN clear aligners" width={2172} height={724} fetchPriority="high" />
           </a>
           <button
             ref={menuButtonRef}
@@ -165,7 +175,7 @@ function Header() {
           </button>
           <nav id="main-navigation" className={`main-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
             {siteNav.map((item) => (
-              <a href={item.href} key={item.label} onClick={() => setMenuOpen(false)}>
+              <a href={item.href} key={item.label} aria-current={item.href === currentPath ? "page" : undefined} onClick={() => setMenuOpen(false)}>
                 {item.label}
               </a>
             ))}
@@ -193,12 +203,12 @@ function FooterCta() {
   );
 }
 
-function Footer() {
+function Footer({ showCta = true }: { showCta?: boolean }) {
   return (
-    <>
-      <FooterCta />
+    <div className="footer-region">
+      {showCta && <FooterCta />}
       <HoverFooter />
-    </>
+    </div>
   );
 }
 
@@ -277,12 +287,14 @@ function SectionHeading({
 
 function HomePage() {
   const [activeCase, setActiveCase] = useState(0);
+  const contentRef = useRef<HTMLElement>(null);
+  const emblemSlotRef = useRef<HTMLDivElement>(null);
   const selectedCase = cases[activeCase];
 
   return (
     <>
       <Header />
-      <main className="home-main">
+      <main className="home-main" ref={contentRef}>
         <section className="hero">
           <div className="hero-orb orb-one" />
           <FlowBackground />
@@ -302,16 +314,9 @@ function HomePage() {
                 explore more <span>↓</span>
               </a>
             </div>
-            <div className="hero-visual">
-              <img
-                className="hero-person"
-                src={image("hero-woman-aligner.png")}
-                alt="Smiling woman holding a clear dental aligner"
-                width={1145}
-                height={1374}
-                fetchPriority="high"
-              />
-              <div className="hero-decoration" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3v10m0 22v10M3 24h10m22 0h10M8.5 8.5l7 7m17 17 7 7m0-31-7 7m-17 17-7 7" /></svg></div>
+            <div ref={emblemSlotRef} className="hero-visual hero-logo-reserve" aria-hidden="true">
+              <span className="hero-logo-orbit hero-logo-orbit-one" />
+              <span className="hero-logo-orbit hero-logo-orbit-two" />
             </div>
           </div>
           <div className="wrap benefit-strip">
@@ -330,6 +335,7 @@ function HomePage() {
           </div>
         </section>
 
+        <ScrollLogoStage contentRef={contentRef} slotRef={emblemSlotRef} />
         <section id="about" className="section about-section">
           <div className="wrap about-grid">
             <div className="about-visual">
@@ -366,8 +372,8 @@ function HomePage() {
                 <li>Comfortable Fit: Soft, custom-made for all-day use</li>
               </ul>
               <div className="stats-row">
-                <div><strong>0+</strong><small>Years Experiance</small></div>
-                <div><strong>0K+</strong><small>Happy Smiles</small></div>
+                <div><strong>5+</strong><small>Years Experiance</small></div>
+                <div><strong>1000+</strong><small>Happy Smiles</small></div>
               </div>
             </div>
           </div>
@@ -395,24 +401,40 @@ function HomePage() {
 
         <section className="section cases-section">
           <div className="wrap">
-            <SectionHeading eyebrow="Treatable Cases">
+            <SectionHeading eyebrow="Treatable Conditions">
               Aligned Solutions For Every Smile
             </SectionHeading>
-            <div className="case-tabs" role="tablist" aria-label="Treatable cases">
+            <div className="case-tabs" role="tablist" aria-label="Treatable Conditions">
               {cases.map((item, index) => (
                 <button
                   key={item.tab}
+                  id={`case-tab-${index}`}
                   type="button"
                   role="tab"
                   aria-selected={activeCase === index}
+                  aria-controls="case-panel"
+                  tabIndex={activeCase === index ? 0 : -1}
                   onClick={() => setActiveCase(index)}
+                  onKeyDown={(event) => {
+                    const destinations: Record<string, number> = {
+                      ArrowRight: (index + 1) % cases.length,
+                      ArrowLeft: (index + cases.length - 1) % cases.length,
+                      Home: 0,
+                      End: cases.length - 1,
+                    };
+                    const next = destinations[event.key];
+                    if (next === undefined) return;
+                    event.preventDefault();
+                    setActiveCase(next);
+                    document.getElementById(`case-tab-${next}`)?.focus();
+                  }}
                 >
-                  <img src={image(item.image)} alt="" />
+                  <img src={image(item.image)} alt="" loading="lazy" />
                   <span>{item.tab}</span>
                 </button>
               ))}
             </div>
-            <div className="case-content" role="tabpanel">
+            <div id="case-panel" className="case-content" role="tabpanel" aria-labelledby={`case-tab-${activeCase}`} tabIndex={0}>
               <div className="case-copy">
                 <p>{selectedCase.description}</p>
               </div>
@@ -454,7 +476,7 @@ function HomePage() {
                 <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3c-2 0-4 1.7-4 4.4 0 2.8 1.3 4.5 2.2 6.7C6.5 17.4 6.2 21 8.6 21c1.6 0 1.3-3.4 3.4-3.4s1.8 3.4 3.4 3.4c2.4 0 2.1-3.6 3.4-6.9C19.7 11.9 21 10.2 21 7.4 21 4.7 19 3 17 3c-1.9 0-3.2 1.1-5 1.1S8.9 3 7 3Z" /></svg></span><div><h3>Clarity, Comfort &amp; Durability</h3><p>{brand} aligners offer long-lasting transparency, superior comfort, and resistance to discolouration.</p></div>
               </div>
               <div className="why-metrics">
-                <div><strong>1%</strong><small>Satisfaction Rate</small></div>
+                <div><strong>100%</strong><small>Satisfaction Rate</small></div>
                 <p>Precision-driven results. Trusted by thousands of smiles.</p>
               </div>
             </div>
@@ -474,13 +496,13 @@ function HomePage() {
             </SectionHeading>
             <div className="products-grid">
               {[
-                ["Precisalign", "Advanced clear aligners designed for precision, comfort, and confident results."],
-                ["Precisalign Ultra", "Enhanced comfort aligners are made for everyday ease and consistent tooth movement."],
-                ["Precisalign Flex", "Next-generation aligners offering superior flexibility, clarity, and long-term comfort."],
+                ["Zendura", "Zendura tri-layer Zendura FLX sheets require about 40% lower initial insertion force for easier wear while maintaining up to 150% more continuous orthodontic force over a 7–10 day wear cycle than commodity PETG sheets"],
+                ["ca pro plus", "Ca pro plus Lower initial force peaks help reduce discomfort, while the elastomer layer improves flexibility and crack/tear resistance."],
+                ["erkodur al", "Erkodur alAbout 35% softer than conventional Erkodur, reducing initial force and tightness when snapping aligners on."],
               ].map(([name, description]) => (
                 <article className="product-card" key={name}>
                   <img src={image("how_do_aligners__1_-removebg-preview.png")} alt="" />
-                  <h3>{name.replace("Precisalign", brand)}</h3>
+                  <h3>{name}</h3>
                   <p>{description}</p>
                 </article>
               ))}
@@ -557,15 +579,10 @@ function CasesPage() {
     <>
       <Header />
       <main>
-        <PageHero title="Treatable Cases" />
+        <PageHero title="Treatable Conditions" />
         <section className="section cases-page">
           <div className="wrap">
-            {cases.map((item, index) => (
-              <article className={"case-detail " + (index % 2 ? "reverse" : "")} id={"case-" + index} key={item.name}>
-                <img src={image(item.image)} alt={item.name} />
-                <div><span className="eyebrow">Treatable Cases</span><h2>{item.name}</h2><p>{item.description}</p><a className="text-link" href="/contact-us/">Book Appointment <span>↗</span></a></div>
-              </article>
-            ))}
+            <CaseTimeline cases={cases} imageFor={image} />
           </div>
         </section>
       </main>
@@ -609,10 +626,13 @@ function BusinessCard() {
           <span className="business-card-mark" aria-hidden="true"><img src={image("tooth.png")} alt="" /></span>
         </div>
         <div className="business-card-face business-card-back" inert={!flipped}>
-          <div className="business-card-back-head"><strong>crystalign.aligners</strong><span>Contact</span></div>
-          <span className="business-card-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.7a15 15 0 0 0 5.7 5.7l1.7-2 4 1.5v3c0 1.1-.9 2-2 2C10.4 19.4 4.6 13.6 4.6 5.5c0-1.1.9-2 2-2Z" /></svg>{demoContact.phone}</span>
-          <span className="business-card-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>{demoContact.email}</span>
-          <span className="business-card-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>{demoContact.address}</span>
+          <div className="business-card-back-head"><strong><InstagramLink /></strong><span>Contact</span></div>
+          <a className="business-card-contact" href={siteContact.phoneHref}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.7a15 15 0 0 0 5.7 5.7l1.7-2 4 1.5v3c0 1.1-.9 2-2 2C10.4 19.4 4.6 13.6 4.6 5.5c0-1.1.9-2 2-2Z" /></svg>{siteContact.phone}</a>
+          <a className="business-card-contact" href={siteContact.emailHref}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>{siteContact.email}</a>
+          <a className="business-card-contact" href={siteContact.mapsUrl} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+            {siteContact.address}
+          </a>
           <button type="button" className="business-card-flip" onClick={() => setFlipped(false)}>Back to brand side <span>↗</span></button>
         </div>
       </div>
@@ -672,7 +692,7 @@ function SmileFormIllustration() {
 }
 
 function ContactPage() {
-  const [formMessage, setFormMessage] = useState("");
+  const [sendFailed, setSendFailed] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
@@ -680,7 +700,7 @@ function ContactPage() {
     event.preventDefault();
     const formElement = event.currentTarget;
     setIsSending(true);
-    setFormMessage("");
+    setSendFailed(false);
     try {
       const formData = new FormData(formElement);
       const name = String(formData.get("name") || "").trim();
@@ -699,13 +719,14 @@ function ContactPage() {
           from_name: name,
           from_email: email,
           reply_to: email,
+          to_email: siteContact.email,
         },
         { publicKey: "7jlnugNTa693uCIbD" },
       );
       setIsSent(true);
       formElement.reset();
     } catch {
-      setFormMessage("We couldn’t send your enquiry right now. Please try again or contact us by email.");
+      setSendFailed(true);
     } finally {
       setIsSending(false);
     }
@@ -740,7 +761,11 @@ function ContactPage() {
                   <label htmlFor="contact-email">Email</label>
                   <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
                   <button className="button" type="submit" disabled={isSending}>{isSending ? "Sending…" : "Send enquiry"} {!isSending && <span>↗</span>}</button>
-                  <p className="contact-form-note" role="status" aria-live="polite">{formMessage || "We’ll use these details to follow up about your smile."}</p>
+                  <p className="contact-form-note" role="status" aria-live="polite">
+                    {sendFailed ? (
+                      <>We couldn’t send your enquiry. Try again or email <a href={siteContact.emailHref}>{siteContact.email}</a>.</>
+                    ) : "We’ll use these details to follow up about your smile."}
+                  </p>
                 </form>
               )}
             </div>
@@ -767,9 +792,25 @@ function BlogPage() {
 
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/about-us") return <AboutPage />;
-  if (path === "/treatable-cases") return <CasesPage />;
-  if (path === "/contact-us") return <ContactPage />;
-  if (path === "/blog") return <BlogPage />;
-  return <HomePage />;
+  let page: React.ReactNode;
+  if (path === "/about-us") page = <AboutPage />;
+  else if (path === "/treatable-cases") page = <CasesPage />;
+  else if (path + "/" === accessoriesUrl) page = (
+    <>
+      <Header />
+      <Suspense fallback={<main aria-label="Loading aligner accessories" aria-busy="true" style={{ minHeight: "80svh" }} />}>
+        <AccessoriesPage />
+      </Suspense>
+      <Footer showCta={false} />
+    </>
+  );
+  else if (path === "/contact-us") page = <ContactPage />;
+  else if (path === "/blog") page = <BlogPage />;
+  else page = <HomePage />;
+
+  return (
+    <div className="app-shell">
+      {page}
+    </div>
+  );
 }
