@@ -372,7 +372,7 @@ function HomePage() {
                 <li>Comfortable Fit: Soft, custom-made for all-day use</li>
               </ul>
               <div className="stats-row">
-                <div><strong>5+</strong><small>Years Experiance</small></div>
+                <div><strong>2+</strong><small>Years Experiance</small></div>
                 <div><strong>1000+</strong><small>Happy Smiles</small></div>
               </div>
             </div>
